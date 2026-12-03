@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,19 +15,26 @@ public class IngressoDAO {
 
 	public int cadastrar(Ingresso ingresso) throws SQLException {
 
-		String sql = "INSERT INTO INGRESSO " + "(ID_INGRESSO, TIPO, PRECO, STATUS, ID_FESTIVAL, ID_PARTICIPANTE) "
-				+ "VALUES (?, ?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO INGRESSO " + "(TIPO, PRECO, STATUS, ID_FESTIVAL, ID_PARTICIPANTE) "
+				+ "VALUES (?, ?, ?, ?, ?)";
 
-		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-			comando.setInt(1, ingresso.getIdIngresso());
-			comando.setString(2, ingresso.getTipo());
-			comando.setBigDecimal(3, ingresso.getPreco());
-			comando.setString(4, ingresso.getStatus());
-			comando.setInt(5, ingresso.getIdFestival());
-			comando.setInt(6, ingresso.getIdParticipante());
+			comando.setString(1, ingresso.getTipo());
+			comando.setBigDecimal(2, ingresso.getPreco());
+			comando.setString(3, ingresso.getStatus());
+			comando.setInt(4, ingresso.getIdFestival());
+			comando.setInt(5, ingresso.getIdParticipante());
 
-			return comando.executeUpdate();
+			int resultado = comando.executeUpdate();
+
+			try (ResultSet chave = comando.getGeneratedKeys()) {
+				if (chave.next()) {
+					ingresso.setIdIngresso(chave.getInt(1));
+				}
+			}
+
+			return resultado;
 		}
 	}
 
@@ -51,5 +59,32 @@ public class IngressoDAO {
 		}
 
 		return ingressos;
+	}
+
+	public int atualizar(Ingresso ingresso) throws SQLException {
+
+		String sql = "UPDATE INGRESSO SET TIPO = ?, PRECO = ?, STATUS = ? WHERE ID_INGRESSO = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setString(1, ingresso.getTipo());
+			comando.setBigDecimal(2, ingresso.getPreco());
+			comando.setString(3, ingresso.getStatus());
+			comando.setInt(4, ingresso.getIdIngresso());
+
+			return comando.executeUpdate();
+		}
+	}
+
+	public int excluir(int idIngresso) throws SQLException {
+
+		String sql = "DELETE FROM INGRESSO WHERE ID_INGRESSO = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setInt(1, idIngresso);
+
+			return comando.executeUpdate();
+		}
 	}
 }

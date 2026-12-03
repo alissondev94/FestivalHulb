@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,15 +15,22 @@ public class ArtistaDAO {
 
 	public int cadastrar(Artista artista) throws SQLException {
 
-		String sql = "INSERT INTO ARTISTA " + "(ID_ARTISTA, NOME_ARTISTA, GENERO_MUSICAL) " + "VALUES (?, ?, ?)";
+		String sql = "INSERT INTO ARTISTA " + "(NOME_ARTISTA, GENERO_MUSICAL) " + "VALUES (?, ?)";
 
-		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-			comando.setInt(1, artista.getIdArtista());
-			comando.setString(2, artista.getNomeArtista());
-			comando.setString(3, artista.getGeneroMusical());
+			comando.setString(1, artista.getNomeArtista());
+			comando.setString(2, artista.getGeneroMusical());
 
-			return comando.executeUpdate();
+			int resultado = comando.executeUpdate();
+
+			try (ResultSet chave = comando.getGeneratedKeys()) {
+				if (chave.next()) {
+					artista.setIdArtista(chave.getInt(1));
+				}
+			}
+
+			return resultado;
 		}
 	}
 
@@ -46,5 +54,31 @@ public class ArtistaDAO {
 		}
 
 		return artistas;
+	}
+
+	public int atualizar(Artista artista) throws SQLException {
+
+		String sql = "UPDATE ARTISTA SET NOME_ARTISTA = ?, GENERO_MUSICAL = ? WHERE ID_ARTISTA = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setString(1, artista.getNomeArtista());
+			comando.setString(2, artista.getGeneroMusical());
+			comando.setInt(3, artista.getIdArtista());
+
+			return comando.executeUpdate();
+		}
+	}
+
+	public int excluir(int idArtista) throws SQLException {
+
+		String sql = "DELETE FROM ARTISTA WHERE ID_ARTISTA = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setInt(1, idArtista);
+
+			return comando.executeUpdate();
+		}
 	}
 }

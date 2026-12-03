@@ -16,6 +16,7 @@ import br.com.festival.dao.PalcoDAO;
 import br.com.festival.dao.ApresentacaoDAO;
 import br.com.festival.dao.ParticipacaoDAO;
 import br.com.festival.dao.IngressoDAO;
+import br.com.festival.dao.RelatorioDAO;
 
 import br.com.festival.model.Artista;
 import br.com.festival.model.Festival;
@@ -24,6 +25,9 @@ import br.com.festival.model.Palco;
 import br.com.festival.model.Apresentacao;
 import br.com.festival.model.Participacao;
 import br.com.festival.model.Ingresso;
+import br.com.festival.model.FaturamentoFestival;
+import br.com.festival.model.IngressoDetalhado;
+import br.com.festival.model.ProgramacaoFestival;
 
 public class Main {
 
@@ -54,6 +58,9 @@ public class Main {
 			System.out.println("12 - Consultar participacoes");
 			System.out.println("13 - Comprar ingresso");
 			System.out.println("14 - Consultar ingressos");
+			System.out.println("15 - Alterar registro");
+			System.out.println("16 - Excluir registro");
+			System.out.println("17 - Relatorios");
 			System.out.println("0 - Sair");
 
 			System.out.print("\nEscolha uma opcao: ");
@@ -119,6 +126,18 @@ public class Main {
 				consultarIngressos();
 				break;
 
+			case 15:
+				alterarRegistro(scanner);
+				break;
+
+			case 16:
+				excluirRegistro(scanner);
+				break;
+
+			case 17:
+				menuRelatorios(scanner);
+				break;
+
 			case 0:
 				System.out.println("\nEncerrando o FestivalHulb...");
 				break;
@@ -136,9 +155,7 @@ public class Main {
 
 		System.out.println("\n===== CADASTRO DE FESTIVAL =====");
 
-		System.out.print("ID do festival: ");
-		int idFestival = scanner.nextInt();
-		scanner.nextLine();
+		int idFestival = 0; // o ID e gerado automaticamente pelo banco
 
 		System.out.print("Nome do festival: ");
 		String nomeFestival = scanner.nextLine();
@@ -178,6 +195,7 @@ public class Main {
 
 			if (resultado > 0) {
 				System.out.println("\nFestival cadastrado com sucesso!");
+				System.out.println("ID gerado: " + festival.getIdFestival());
 			} else {
 				System.out.println("\nNenhum festival foi cadastrado.");
 			}
@@ -229,9 +247,7 @@ public class Main {
 
 		System.out.println("\n===== CADASTRO DE ARTISTA/BANDA =====");
 
-		System.out.print("ID do artista: ");
-		int idArtista = scanner.nextInt();
-		scanner.nextLine();
+		int idArtista = 0; // o ID e gerado automaticamente pelo banco
 
 		System.out.print("Nome do artista/banda: ");
 		String nomeArtista = scanner.nextLine();
@@ -249,6 +265,7 @@ public class Main {
 
 			if (resultado > 0) {
 				System.out.println("\nArtista/banda cadastrado com sucesso!");
+				System.out.println("ID gerado: " + artista.getIdArtista());
 			} else {
 				System.out.println("\nNenhum artista foi cadastrado.");
 			}
@@ -298,9 +315,7 @@ public class Main {
 
 		System.out.println("\n===== CADASTRO DE PARTICIPANTE =====");
 
-		System.out.print("ID do participante: ");
-		int idParticipante = scanner.nextInt();
-		scanner.nextLine();
+		int idParticipante = 0; // o ID e gerado automaticamente pelo banco
 
 		System.out.print("Nome do participante: ");
 		String nomeParticipante = scanner.nextLine();
@@ -325,6 +340,7 @@ public class Main {
 
 			if (resultado > 0) {
 				System.out.println("\nParticipante cadastrado com sucesso!");
+				System.out.println("ID gerado: " + participante.getIdParticipante());
 			} else {
 				System.out.println("\nNenhum participante foi cadastrado.");
 			}
@@ -375,9 +391,7 @@ public class Main {
 
 		System.out.println("\n===== CADASTRO DE PALCO =====");
 
-		System.out.print("ID do palco: ");
-		int idPalco = scanner.nextInt();
-		scanner.nextLine();
+		int idPalco = 0; // o ID e gerado automaticamente pelo banco
 
 		System.out.print("Nome do palco: ");
 		String nomePalco = scanner.nextLine();
@@ -399,6 +413,7 @@ public class Main {
 
 			if (resultado > 0) {
 				System.out.println("\nPalco cadastrado com sucesso!");
+				System.out.println("ID gerado: " + palco.getIdPalco());
 			} else {
 				System.out.println("\nNenhum palco foi cadastrado.");
 			}
@@ -449,9 +464,7 @@ public class Main {
 
 		System.out.println("\n===== CADASTRO DE APRESENTACAO =====");
 
-		System.out.print("ID da apresentacao: ");
-		int idApresentacao = scanner.nextInt();
-		scanner.nextLine();
+		int idApresentacao = 0; // o ID e gerado automaticamente pelo banco
 
 		LocalDate dataApresentacao;
 		LocalTime horaInicio;
@@ -499,6 +512,7 @@ public class Main {
 
 			if (resultado > 0) {
 				System.out.println("\nApresentacao cadastrada com sucesso!");
+				System.out.println("ID gerado: " + apresentacao.getIdApresentacao());
 			} else {
 				System.out.println("\nNenhuma apresentacao foi cadastrada.");
 			}
@@ -623,9 +637,7 @@ public class Main {
 
 		System.out.println("\n===== COMPRA DE INGRESSO =====");
 
-		System.out.print("ID do ingresso: ");
-		int idIngresso = scanner.nextInt();
-		scanner.nextLine();
+		int idIngresso = 0; // o ID e gerado automaticamente pelo banco
 
 		System.out.print("Tipo do ingresso: ");
 		String tipo = scanner.nextLine();
@@ -664,6 +676,7 @@ public class Main {
 
 			if (resultado > 0) {
 				System.out.println("\nIngresso cadastrado com sucesso!");
+				System.out.println("ID gerado: " + ingresso.getIdIngresso());
 			} else {
 				System.out.println("\nNenhum ingresso foi cadastrado.");
 			}
@@ -709,6 +722,334 @@ public class Main {
 
 			System.out.println("\nErro ao consultar ingressos.");
 			e.printStackTrace();
+		}
+	}
+
+	public static void alterarRegistro(Scanner scanner) {
+
+		System.out.println("\n===== ALTERAR REGISTRO =====");
+		System.out.println("1 - Festival");
+		System.out.println("2 - Artista/banda");
+		System.out.println("3 - Participante");
+		System.out.println("4 - Palco");
+		System.out.println("5 - Apresentacao");
+		System.out.println("6 - Ingresso");
+		System.out.print("\nO que deseja alterar? ");
+		int tipo = scanner.nextInt();
+		scanner.nextLine();
+
+		try {
+
+			int resultado;
+
+			switch (tipo) {
+
+			case 1:
+				System.out.print("ID do festival: ");
+				int idFestival = scanner.nextInt();
+				scanner.nextLine();
+				System.out.print("Novo nome: ");
+				String nomeFestival = scanner.nextLine();
+				System.out.print("Novo local: ");
+				String localEvento = scanner.nextLine();
+				System.out.print("Nova data de inicio (DD/MM/AAAA): ");
+				LocalDate dataInicio = LocalDate.parse(scanner.nextLine(), FORMATO_DATA);
+				System.out.print("Nova data de fim (DD/MM/AAAA): ");
+				LocalDate dataFim = LocalDate.parse(scanner.nextLine(), FORMATO_DATA);
+				resultado = new FestivalDAO()
+						.atualizar(new Festival(idFestival, nomeFestival, localEvento, dataInicio, dataFim));
+				break;
+
+			case 2:
+				System.out.print("ID do artista/banda: ");
+				int idArtista = scanner.nextInt();
+				scanner.nextLine();
+				System.out.print("Novo nome: ");
+				String nomeArtista = scanner.nextLine();
+				System.out.print("Novo genero musical: ");
+				String generoMusical = scanner.nextLine();
+				resultado = new ArtistaDAO().atualizar(new Artista(idArtista, nomeArtista, generoMusical));
+				break;
+
+			case 3:
+				System.out.print("ID do participante: ");
+				int idParticipante = scanner.nextInt();
+				scanner.nextLine();
+				System.out.print("Novo nome: ");
+				String nomeParticipante = scanner.nextLine();
+				System.out.print("Novo CPF (somente numeros): ");
+				String cpf = scanner.nextLine();
+				System.out.print("Novo email (opcional): ");
+				String email = scanner.nextLine();
+				if (email.isEmpty()) {
+					email = null;
+				}
+				resultado = new ParticipanteDAO()
+						.atualizar(new Participante(idParticipante, nomeParticipante, cpf, email));
+				break;
+
+			case 4:
+				System.out.print("ID do palco: ");
+				int idPalco = scanner.nextInt();
+				scanner.nextLine();
+				System.out.print("Novo nome: ");
+				String nomePalco = scanner.nextLine();
+				System.out.print("Nova capacidade: ");
+				int capacidade = scanner.nextInt();
+				System.out.print("ID do festival: ");
+				int idFestivalPalco = scanner.nextInt();
+				scanner.nextLine();
+				resultado = new PalcoDAO().atualizar(new Palco(idPalco, nomePalco, capacidade, idFestivalPalco));
+				break;
+
+			case 5:
+				System.out.print("ID da apresentacao: ");
+				int idApresentacao = scanner.nextInt();
+				scanner.nextLine();
+				System.out.print("Nova data (DD/MM/AAAA): ");
+				LocalDate dataApresentacao = LocalDate.parse(scanner.nextLine(), FORMATO_DATA);
+				System.out.print("Novo horario de inicio (HH:mm): ");
+				LocalTime horaInicio = LocalTime.parse(scanner.nextLine(), FORMATO_HORA);
+				System.out.print("Novo horario de fim (HH:mm): ");
+				LocalTime horaFim = LocalTime.parse(scanner.nextLine(), FORMATO_HORA);
+				System.out.print("ID do artista: ");
+				int idArtistaShow = scanner.nextInt();
+				System.out.print("ID do palco: ");
+				int idPalcoShow = scanner.nextInt();
+				scanner.nextLine();
+				resultado = new ApresentacaoDAO().atualizar(new Apresentacao(idApresentacao, dataApresentacao,
+						horaInicio, horaFim, idArtistaShow, idPalcoShow));
+				break;
+
+			case 6:
+				System.out.print("ID do ingresso: ");
+				int idIngresso = scanner.nextInt();
+				scanner.nextLine();
+				System.out.print("Novo tipo: ");
+				String tipoIngresso = scanner.nextLine();
+				System.out.print("Novo preco (ex: 150.50): ");
+				BigDecimal preco = new BigDecimal(scanner.nextLine());
+				System.out.print("Novo status (ativo / utilizado / cancelado): ");
+				String status = scanner.nextLine();
+				resultado = new IngressoDAO().atualizar(new Ingresso(idIngresso, tipoIngresso, preco, status, 0, 0));
+				break;
+
+			default:
+				System.out.println("\nOpcao invalida!");
+				return;
+			}
+
+			if (resultado > 0) {
+				System.out.println("\nRegistro alterado com sucesso!");
+			} else {
+				System.out.println("\nNenhum registro encontrado com esse ID.");
+			}
+
+		} catch (DateTimeParseException e) {
+
+			System.out.println("\nFormato invalido. Utilize data DD/MM/AAAA e horario HH:mm.");
+
+		} catch (NumberFormatException e) {
+
+			System.out.println("\nPreco invalido. Utilize ponto decimal. Exemplo: 150.50");
+
+		} catch (SQLException e) {
+
+			mostrarErroDoBanco("Erro ao alterar registro.", e);
+		}
+	}
+
+	public static void excluirRegistro(Scanner scanner) {
+
+		System.out.println("\n===== EXCLUIR REGISTRO =====");
+		System.out.println("1 - Festival");
+		System.out.println("2 - Artista/banda");
+		System.out.println("3 - Participante");
+		System.out.println("4 - Palco");
+		System.out.println("5 - Apresentacao");
+		System.out.println("6 - Ingresso");
+		System.out.println("7 - Participacao");
+		System.out.print("\nO que deseja excluir? ");
+		int tipo = scanner.nextInt();
+		scanner.nextLine();
+
+		try {
+
+			int resultado;
+
+			switch (tipo) {
+
+			case 1:
+				System.out.print("ID do festival: ");
+				resultado = new FestivalDAO().excluir(scanner.nextInt());
+				break;
+
+			case 2:
+				System.out.print("ID do artista/banda: ");
+				resultado = new ArtistaDAO().excluir(scanner.nextInt());
+				break;
+
+			case 3:
+				System.out.print("ID do participante: ");
+				resultado = new ParticipanteDAO().excluir(scanner.nextInt());
+				break;
+
+			case 4:
+				System.out.print("ID do palco: ");
+				resultado = new PalcoDAO().excluir(scanner.nextInt());
+				break;
+
+			case 5:
+				System.out.print("ID da apresentacao: ");
+				resultado = new ApresentacaoDAO().excluir(scanner.nextInt());
+				break;
+
+			case 6:
+				System.out.print("ID do ingresso: ");
+				resultado = new IngressoDAO().excluir(scanner.nextInt());
+				break;
+
+			case 7:
+				System.out.print("ID do festival: ");
+				int idFestival = scanner.nextInt();
+				System.out.print("ID do participante: ");
+				int idParticipante = scanner.nextInt();
+				resultado = new ParticipacaoDAO().excluir(idFestival, idParticipante);
+				break;
+
+			default:
+				System.out.println("\nOpcao invalida!");
+				return;
+			}
+
+			scanner.nextLine();
+
+			if (resultado > 0) {
+				System.out.println("\nRegistro excluido com sucesso!");
+			} else {
+				System.out.println("\nNenhum registro encontrado com esse ID.");
+			}
+
+		} catch (SQLException e) {
+
+			scanner.nextLine();
+			mostrarErroDoBanco("Erro ao excluir registro.", e);
+		}
+	}
+
+	public static void menuRelatorios(Scanner scanner) {
+
+		System.out.println("\n===== RELATORIOS =====");
+		System.out.println("1 - Programacao de um festival (VIEW)");
+		System.out.println("2 - Ingressos com nome do participante e do festival (JOIN)");
+		System.out.println("3 - Faturamento por festival (JOIN + GROUP BY + HAVING + ORDER BY)");
+		System.out.print("\nEscolha um relatorio: ");
+		int tipo = scanner.nextInt();
+		scanner.nextLine();
+
+		RelatorioDAO relatorioDAO = new RelatorioDAO();
+
+		try {
+
+			switch (tipo) {
+
+			case 1:
+				System.out.print("ID do festival: ");
+				int idFestival = scanner.nextInt();
+				scanner.nextLine();
+
+				List<ProgramacaoFestival> programacao = relatorioDAO.listarProgramacao(idFestival);
+				BigDecimal percentualOcupacao = relatorioDAO.consultarPercentualOcupacao(idFestival);
+
+				System.out.println("\n===== PROGRAMACAO DO FESTIVAL =====");
+
+				if (programacao.isEmpty()) {
+					System.out.println("Nenhuma apresentacao encontrada para esse festival.");
+				} else {
+					System.out.println("Festival: " + programacao.get(0).getNomeFestival());
+					for (ProgramacaoFestival item : programacao) {
+						System.out.println("------------------------------");
+						System.out.println("Data: " + item.getDataApresentacao().format(FORMATO_DATA));
+						System.out.println("Horario: " + item.getHoraInicio().format(FORMATO_HORA) + " as "
+								+ item.getHoraFim().format(FORMATO_HORA));
+						System.out.println("Palco: " + item.getNomePalco());
+						System.out.println("Artista: " + item.getNomeArtista() + " (" + item.getGeneroMusical() + ")");
+					}
+					System.out.println("------------------------------");
+				}
+
+				System.out.println("Percentual de ocupacao: " + percentualOcupacao.toPlainString() + "%");
+				break;
+
+			case 2:
+				List<IngressoDetalhado> ingressos = relatorioDAO.listarIngressosDetalhados();
+
+				System.out.println("\n===== INGRESSOS DETALHADOS =====");
+
+				for (IngressoDetalhado ingresso : ingressos) {
+					System.out.println("------------------------------");
+					System.out.println("Ingresso: " + ingresso.getIdIngresso());
+					System.out.println("Participante: " + ingresso.getNomeParticipante());
+					System.out.println("Festival: " + ingresso.getNomeFestival());
+					System.out.println("Tipo: " + ingresso.getTipo() + " | Preco: R$ " + ingresso.getPreco()
+							+ " | Status: " + ingresso.getStatus());
+				}
+				System.out.println("------------------------------");
+				break;
+
+			case 3:
+				System.out.print("Faturamento minimo (ex: 500): ");
+				BigDecimal minimo = new BigDecimal(scanner.nextLine());
+
+				List<FaturamentoFestival> faturamentos = relatorioDAO.faturamentoPorFestival(minimo);
+
+				System.out.println("\n===== FATURAMENTO POR FESTIVAL =====");
+				System.out.println(
+						"Festivais com faturamento de pelo menos R$ " + minimo + ", sem contar ingressos cancelados:");
+
+				if (faturamentos.isEmpty()) {
+					System.out.println("Nenhum festival atingiu esse valor.");
+				} else {
+					for (FaturamentoFestival item : faturamentos) {
+						System.out.println("------------------------------");
+						System.out.println("Festival: " + item.getNomeFestival());
+						System.out.println("Ingressos validos: " + item.getIngressosValidos());
+						System.out.println("Faturamento: R$ " + item.getFaturamento());
+						System.out.println("Ticket medio: R$ " + item.getTicketMedio());
+					}
+					System.out.println("------------------------------");
+				}
+				break;
+
+			default:
+				System.out.println("\nOpcao invalida!");
+			}
+
+		} catch (NumberFormatException e) {
+
+			System.out.println("\nValor invalido. Utilize ponto decimal. Exemplo: 500.00");
+
+		} catch (SQLException e) {
+
+			mostrarErroDoBanco("Erro ao gerar relatorio.", e);
+		}
+	}
+
+	public static void mostrarErroDoBanco(String mensagem, SQLException e) {
+
+		System.out.println("\n" + mensagem);
+
+		String estado = e.getSQLState() == null ? "" : e.getSQLState();
+
+		if (estado.equals("23503")) {
+			System.out.println("Motivo: o registro esta ligado a outra tabela (chave estrangeira).");
+		} else if (estado.equals("23505")) {
+			System.out.println("Motivo: ja existe um registro com esse ID, CPF ou email.");
+		} else if (estado.equals("23514")) {
+			System.out.println("Motivo: valor nao permitido pelas regras do banco.");
+		} else {
+			String detalhe = e.getMessage() == null ? "" : e.getMessage().split("\\R")[0];
+			System.out.println("Motivo: " + detalhe.replace("ERROR: ", "").replace("ERRO: ", ""));
 		}
 	}
 }

@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,16 +15,23 @@ public class PalcoDAO {
 
 	public int cadastrar(Palco palco) throws SQLException {
 
-		String sql = "INSERT INTO PALCO " + "(ID_PALCO, NOME_PALCO, CAPACIDADE, ID_FESTIVAL) " + "VALUES (?, ?, ?, ?)";
+		String sql = "INSERT INTO PALCO " + "(NOME_PALCO, CAPACIDADE, ID_FESTIVAL) " + "VALUES (?, ?, ?)";
 
-		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-			comando.setInt(1, palco.getIdPalco());
-			comando.setString(2, palco.getNomePalco());
-			comando.setInt(3, palco.getCapacidade());
-			comando.setInt(4, palco.getIdFestival());
+			comando.setString(1, palco.getNomePalco());
+			comando.setInt(2, palco.getCapacidade());
+			comando.setInt(3, palco.getIdFestival());
 
-			return comando.executeUpdate();
+			int resultado = comando.executeUpdate();
+
+			try (ResultSet chave = comando.getGeneratedKeys()) {
+				if (chave.next()) {
+					palco.setIdPalco(chave.getInt(1));
+				}
+			}
+
+			return resultado;
 		}
 	}
 
@@ -47,5 +55,32 @@ public class PalcoDAO {
 		}
 
 		return palcos;
+	}
+
+	public int atualizar(Palco palco) throws SQLException {
+
+		String sql = "UPDATE PALCO SET NOME_PALCO = ?, CAPACIDADE = ?, ID_FESTIVAL = ? WHERE ID_PALCO = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setString(1, palco.getNomePalco());
+			comando.setInt(2, palco.getCapacidade());
+			comando.setInt(3, palco.getIdFestival());
+			comando.setInt(4, palco.getIdPalco());
+
+			return comando.executeUpdate();
+		}
+	}
+
+	public int excluir(int idPalco) throws SQLException {
+
+		String sql = "DELETE FROM PALCO WHERE ID_PALCO = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setInt(1, idPalco);
+
+			return comando.executeUpdate();
+		}
 	}
 }

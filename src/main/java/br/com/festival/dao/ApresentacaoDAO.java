@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Date;
 import java.sql.Time;
 import java.util.ArrayList;
@@ -17,19 +18,26 @@ public class ApresentacaoDAO {
 	public int cadastrar(Apresentacao apresentacao) throws SQLException {
 
 		String sql = "INSERT INTO APRESENTACAO "
-				+ "(ID_APRESENTACAO, DATA_APRESENTACAO, HORA_INICIO, HORA_FIM, ID_ARTISTA, ID_PALCO) "
-				+ "VALUES (?, ?, ?, ?, ?, ?)";
+				+ "(DATA_APRESENTACAO, HORA_INICIO, HORA_FIM, ID_ARTISTA, ID_PALCO) "
+				+ "VALUES (?, ?, ?, ?, ?)";
 
-		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-			comando.setInt(1, apresentacao.getIdApresentacao());
-			comando.setDate(2, Date.valueOf(apresentacao.getDataApresentacao()));
-			comando.setTime(3, Time.valueOf(apresentacao.getHoraInicio()));
-			comando.setTime(4, Time.valueOf(apresentacao.getHoraFim()));
-			comando.setInt(5, apresentacao.getIdArtista());
-			comando.setInt(6, apresentacao.getIdPalco());
+			comando.setDate(1, Date.valueOf(apresentacao.getDataApresentacao()));
+			comando.setTime(2, Time.valueOf(apresentacao.getHoraInicio()));
+			comando.setTime(3, Time.valueOf(apresentacao.getHoraFim()));
+			comando.setInt(4, apresentacao.getIdArtista());
+			comando.setInt(5, apresentacao.getIdPalco());
 
-			return comando.executeUpdate();
+			int resultado = comando.executeUpdate();
+
+			try (ResultSet chave = comando.getGeneratedKeys()) {
+				if (chave.next()) {
+					apresentacao.setIdApresentacao(chave.getInt(1));
+				}
+			}
+
+			return resultado;
 		}
 	}
 
@@ -55,5 +63,34 @@ public class ApresentacaoDAO {
 		}
 
 		return apresentacoes;
+	}
+
+	public int atualizar(Apresentacao apresentacao) throws SQLException {
+
+		String sql = "UPDATE APRESENTACAO SET DATA_APRESENTACAO = ?, HORA_INICIO = ?, HORA_FIM = ?, ID_ARTISTA = ?, ID_PALCO = ? WHERE ID_APRESENTACAO = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setDate(1, Date.valueOf(apresentacao.getDataApresentacao()));
+			comando.setTime(2, Time.valueOf(apresentacao.getHoraInicio()));
+			comando.setTime(3, Time.valueOf(apresentacao.getHoraFim()));
+			comando.setInt(4, apresentacao.getIdArtista());
+			comando.setInt(5, apresentacao.getIdPalco());
+			comando.setInt(6, apresentacao.getIdApresentacao());
+
+			return comando.executeUpdate();
+		}
+	}
+
+	public int excluir(int idApresentacao) throws SQLException {
+
+		String sql = "DELETE FROM APRESENTACAO WHERE ID_APRESENTACAO = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setInt(1, idApresentacao);
+
+			return comando.executeUpdate();
+		}
 	}
 }

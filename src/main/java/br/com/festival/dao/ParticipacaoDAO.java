@@ -48,4 +48,17 @@ public class ParticipacaoDAO {
 
 		return participacoes;
 	}
+
+	public int excluir(int idFestival, int idParticipante) throws SQLException {
+
+		String sql = "DELETE FROM PARTICIPACAO WHERE ID_FESTIVAL = ? AND ID_PARTICIPANTE = ?";
+
+		try (Connection conexao = ConectaBD.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+			comando.setInt(1, idFestival);
+			comando.setInt(2, idParticipante);
+
+			return comando.executeUpdate();
+		}
+	}
 }
